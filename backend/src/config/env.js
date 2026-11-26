@@ -4,11 +4,17 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env') })
 
 const { DEFAULT_FRONTEND_ORIGIN, DEFAULT_PORT } = require('./constants')
 
+const frontendOrigins = (process.env.FRONTEND_ORIGIN || DEFAULT_FRONTEND_ORIGIN)
+  .split(',')
+  .map(origin => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || DEFAULT_PORT),
   mongoUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/healthybe',
-  frontendOrigin: (process.env.FRONTEND_ORIGIN || DEFAULT_FRONTEND_ORIGIN).replace(/\/+$/, ''),
+  frontendOrigin: frontendOrigins[0],
+  frontendOrigins,
 }
 
 function validateEnv() {
@@ -16,11 +22,17 @@ function validateEnv() {
     throw new Error('PORT must be an integer between 1 and 65535.')
   }
 
-  const awsKeys = ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_REGION', 'AWS_BUCKET_NAME']
-  const configuredAwsKeys = awsKeys.filter(key => Boolean(process.env[key]))
-  if (configuredAwsKeys.length > 0 && configuredAwsKeys.length < awsKeys.length) {
+  const backblazeKeys = [
+    'BACKBLAZE_KEY_ID',
+    'BACKBLAZE_APPLICATION_KEY',
+    'BACKBLAZE_ENDPOINT',
+    'BACKBLAZE_REGION',
+    'BACKBLAZE_BUCKET_NAME',
+  ]
+  const configuredBackblazeKeys = backblazeKeys.filter(key => Boolean(process.env[key]))
+  if (configuredBackblazeKeys.length > 0 && configuredBackblazeKeys.length < backblazeKeys.length) {
     console.warn(
-      `AWS report storage is partially configured (${configuredAwsKeys.join(', ')}). Local storage will be used.`,
+      `Backblaze report storage is partially configured (${configuredBackblazeKeys.join(', ')}). Local storage will be used.`,
     )
   }
 

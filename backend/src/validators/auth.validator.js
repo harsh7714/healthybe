@@ -7,8 +7,7 @@ function validateRegistration(req) {
     .toLowerCase()
   const password = String(req.body.password || '')
 
-  if (name.length < 2 || name.length > 80)
-    throw messageError('Name must be 2â€“80 characters.', 400)
+  if (name.length < 2 || name.length > 80) throw messageError('Name must be 2-80 characters.', 400)
   if (!/^\S+@\S+\.\S+$/.test(email)) throw messageError('Enter a valid email address.', 400)
   if (password.length < 10) throw messageError('Use a password with at least 10 characters.', 400)
 }

@@ -2,7 +2,7 @@
 
 **Version:** 1.1.0
 
-HealthyBe is a family health management app. The frontend uses React and Vite. The backend is an Express API backed by MongoDB and Mongoose, with optional S3 report storage, Gemini chat, and SMTP password recovery.
+HealthyBe is a family health management app. The frontend uses React and Vite. The backend is an Express API backed by MongoDB and Mongoose, with optional Backblaze B2 report storage, Gemini chat, and SMTP password recovery.
 
 ## Project structure
 
@@ -50,7 +50,7 @@ You need Node.js with npm and a running MongoDB instance. The default MongoDB UR
 
 ## Environment configuration
 
-Backend settings are read from backend/.env. MONGODB_URI, PORT, NODE_ENV, and FRONTEND_ORIGIN have development defaults. AWS report storage is enabled only when AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, and AWS_BUCKET_NAME are all set; otherwise uploads use backend/uploads/ for local development. GEMINI_API_KEY enables chat. Password recovery requires SMTP_HOST, SMTP_USER, and SMTP_PASS; set SMTP_PORT to 587 (or your provider's port) when configuring SMTP. SMTP_FROM is optional.
+Backend settings are read from backend/.env. MONGODB_URI, PORT, NODE_ENV, and FRONTEND_ORIGIN have development defaults. FRONTEND_ORIGIN accepts comma-separated origins such as http://localhost:5173,http://127.0.0.1:5173. Backblaze B2 report storage is enabled only when BACKBLAZE_KEY_ID, BACKBLAZE_APPLICATION_KEY, BACKBLAZE_ENDPOINT, BACKBLAZE_REGION, and BACKBLAZE_BUCKET_NAME are all set; otherwise uploads use backend/uploads/ for local development. If the Backblaze application key is restricted to a file-name prefix, set BACKBLAZE_FILE_PREFIX to that prefix. GEMINI_API_KEY enables chat. Password recovery requires SMTP_HOST, SMTP_USER, and SMTP_PASS; set SMTP_PORT to 587 (or your provider's port) when configuring SMTP. SMTP_FROM is optional.
 
 Frontend settings are read from frontend/.env. VITE_API_BASE_URL defaults to /api/v1. VITE_API_PROXY_TARGET defaults to http://localhost:3001 for the Vite development proxy. For a deployed API, set VITE_API_BASE_URL to its API base URL.
 
@@ -69,15 +69,5 @@ Run npm run format in either app to apply Prettier formatting.
 
 - Session identifiers are stored hashed in MongoDB and delivered through an HttpOnly cookie.
 - Report files are private. Uploading a file does not trigger Gemini analysis; files are sent to Gemini only when a user explicitly asks a chat question about them.
-- S3 is used when fully configured. Otherwise, local development files are saved under backend/uploads/.
+- Backblaze B2 is used when fully configured through its S3-compatible API. Otherwise, local development files are saved under backend/uploads/.
 - Set FRONTEND_ORIGIN to the deployed frontend origin when deploying the API.
-
-## Clear database and S3 report data
-
-The cleanup script permanently deletes every collection in the configured MongoDB database and all object versions and delete markers in the configured S3 bucket. It keeps the S3 bucket, other AWS resources, and local files under backend/uploads/.
-
-From backend/, run the script with the exact database and bucket names configured in backend/.env:
-
-> node scripts/clearDb.js --confirm=database-name:bucket-name
-
-Replace database-name:bucket-name with the exact names from the environment. The script prints the required confirmation value if they do not match, and displays the database document count and S3 version count before deletion. MongoDB and AWS credentials need database drop and S3 list/delete version permissions. This operation cannot be undone.

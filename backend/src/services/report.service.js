@@ -7,6 +7,12 @@ const AppError = require('../utils/AppError')
 const isAllowedReportFile = require('../utils/isAllowedReportFile')
 const storage = require('./storage')
 
+const configuredStorageKeyPrefix = (process.env.BACKBLAZE_FILE_PREFIX || '').replace(
+  /^\/+|\/+$/g,
+  '',
+)
+const storageKeyPrefix = configuredStorageKeyPrefix ? `${configuredStorageKeyPrefix}/` : ''
+
 function toReportResponse(report) {
   const id = String(report._id)
   return {
@@ -37,7 +43,7 @@ async function uploadReport(user, data, file) {
     .replace(/[\\/:*?"<>|]/g, '_')
     .slice(0, 160)
   const stored = await storage.save(
-    `${userId}/${profileId}/${crypto.randomUUID()}${path.extname(safeName)}`,
+    `${storageKeyPrefix}${userId}/${profileId}/${crypto.randomUUID()}${path.extname(safeName)}`,
     file.buffer,
     file.mimetype,
   )

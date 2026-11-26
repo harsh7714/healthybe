@@ -10,7 +10,7 @@ const requestLogger = (req, res, next) => {
   res.on('finish', () => {
     const duration = Date.now() - start
     const status = res.statusCode
-    const statusPrefix = status >= 500 ? '🔴' : status >= 400 ? '🟡' : '🟢'
+    const statusPrefix = status >= 500 ? '[ERROR]' : status >= 400 ? '[WARN]' : '[INFO]'
 
     logger.info(
       `${statusPrefix} [${timestamp}] ${req.method} ${req.originalUrl} ${status} - ${duration}ms`,

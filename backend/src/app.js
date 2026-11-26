@@ -33,7 +33,7 @@ app
 
 app.use(
   cors({
-    origin: env.frontendOrigin,
+    origin: (origin, callback) => callback(null, !origin || env.frontendOrigins.includes(origin)),
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type'],
@@ -43,7 +43,7 @@ app.use((req, res, next) => {
   if (
     !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
     req.get('origin') &&
-    req.get('origin') !== env.frontendOrigin
+    !env.frontendOrigins.includes(req.get('origin'))
   ) {
     return res.status(403).json({ message: 'Request origin is not allowed.' })
   }

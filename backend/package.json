@@ -6,9 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "lint": "eslint src scripts eslint.config.js",
-    "format": "prettier --write \"src/**/*.js\" \"scripts/**/*.js\" eslint.config.js",
-    "format:check": "prettier --check \"src/**/*.js\" \"scripts/**/*.js\" eslint.config.js"
+    "lint": "eslint src eslint.config.js",
+    "format": "prettier --write \"src/**/*.js\" eslint.config.js",
+    "format:check": "prettier --check \"src/**/*.js\" eslint.config.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.600.0",
