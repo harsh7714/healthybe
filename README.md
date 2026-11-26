@@ -8,7 +8,6 @@ HealthyBe is a family health management app. The frontend uses React and Vite. T
 
 - [frontend/](./frontend/) contains the React + Vite client.
 - [backend/](./backend/) contains the Express API and its MVC/service layers.
-- [docs/architecture.md](./docs/architecture.md) describes the code organization and how to add features.
 
 The frontend groups pages, components, hooks, and endpoint functions by feature. The backend separates route mapping, controllers, services, models, middleware, and configuration.
 
